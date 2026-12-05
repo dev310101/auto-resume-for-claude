@@ -1,0 +1,54 @@
+{
+  "manifest_version": 3,
+  "name": "Claude Auto-Resume",
+  "version": "1.0.4",
+  "description": "Sends a continuation prompt in Claude.ai after your usage limit resets. Everything runs locally in your browser.",
+  "minimum_chrome_version": "116",
+  "icons": {
+    "16": "assets/icons/icon16.png",
+    "32": "assets/icons/icon32.png",
+    "48": "assets/icons/icon48.png",
+    "128": "assets/icons/icon128.png"
+  },
+  "action": {
+    "default_title": "Claude Auto-Resume",
+    "default_popup": "popup/popup.html",
+    "default_icon": {
+      "16": "assets/icons/icon16.png",
+      "32": "assets/icons/icon32.png"
+    }
+  },
+  "options_ui": {
+    "page": "options/options.html",
+    "open_in_tab": true
+  },
+  "background": {
+    "service_worker": "background/service-worker.js"
+  },
+  "permissions": [
+    "storage",
+    "alarms",
+    "notifications",
+    "scripting"
+  ],
+  "host_permissions": [
+    "https://claude.ai/*"
+  ],
+  "content_scripts": [
+    {
+      "matches": [
+        "https://claude.ai/*"
+      ],
+      "js": [
+        "shared/constants.js",
+        "content/dom-utils.js",
+        "content/reset-time-parser.js",
+        "content/limit-detector.js",
+        "content/conversation-resumer.js",
+        "content/claude-monitor.js"
+      ],
+      "run_at": "document_idle",
+      "all_frames": false
+    }
+  ]
+}

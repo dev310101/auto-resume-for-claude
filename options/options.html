@@ -1,0 +1,88 @@
+<!doctype html>
+<html lang="en" data-theme="system">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Claude Auto-Resume settings</title>
+  <link rel="stylesheet" href="options.css">
+</head>
+<body>
+  <div class="page">
+    <header>
+      <h1>Claude Auto-Resume settings</h1>
+      <p class="saved" id="saved" role="status" aria-live="polite"></p>
+    </header>
+
+    <section>
+      <h2>Continuation prompt</h2>
+      <p class="help">Sent to Claude after the limit resets. Keep it short and specific to how you work.</p>
+      <label class="sr" for="prompt">Continuation prompt</label>
+      <textarea id="prompt" rows="5" maxlength="2000"></textarea>
+      <div class="inline">
+        <span class="help" id="count"></span>
+        <button type="button" class="btn" id="defaultPrompt">Restore default</button>
+      </div>
+      <p class="error" id="promptError" role="alert" hidden>The prompt cannot be empty.</p>
+    </section>
+
+    <section>
+      <h2>Timing and retries</h2>
+      <div class="field">
+        <label for="delay">Safety delay after reset</label>
+        <div class="control"><input type="number" id="delay" min="0" max="300" step="1"> <span>seconds (0–300)</span></div>
+        <p class="help">Claude’s reset can lag a little behind the time it shows. This extra wait avoids sending too early.</p>
+      </div>
+      <div class="field">
+        <label for="attempts">Maximum automatic resumes</label>
+        <div class="control"><input type="number" id="attempts" min="1" max="10" step="1"> <span>per conversation (1–10)</span></div>
+        <p class="help">Counts resumes in a row with no message from you in between.</p>
+      </div>
+      <label class="check"><input type="checkbox" id="autoRetry"> Retry automatically when the limit comes back after a resume</label>
+      <label class="check"><input type="checkbox" id="scheduleOnLoad"> Also schedule when a limit notice is already on screen as the page loads</label>
+    </section>
+
+    <section>
+      <h2>Notifications</h2>
+      <label class="check"><input type="checkbox" id="notifyOnDetect"> When a limit is detected</label>
+      <label class="check"><input type="checkbox" id="notifyBeforeResume"> One minute before the reset, and when a resume starts</label>
+      <label class="check"><input type="checkbox" id="notifyAfterResume"> After the prompt is submitted</label>
+      <p class="help">Failures that need your attention always notify.</p>
+    </section>
+
+    <section>
+      <h2>Appearance</h2>
+      <fieldset class="seg">
+        <legend class="sr">Theme</legend>
+        <label><input type="radio" name="theme" value="system"> System</label>
+        <label><input type="radio" name="theme" value="light"> Light</label>
+        <label><input type="radio" name="theme" value="dark"> Dark</label>
+      </fieldset>
+    </section>
+
+    <section>
+      <h2>Permissions and privacy</h2>
+      <dl class="perms">
+        <dt>Access to claude.ai only</dt><dd>Needed to see the limit notice and type into the message box. No other website is touched.</dd>
+        <dt>storage</dt><dd>Keeps your settings and the one scheduled resume on this device.</dd>
+        <dt>alarms</dt><dd>Wakes the extension at the reset time, even if Chrome has put it to sleep.</dd>
+        <dt>notifications</dt><dd>Shows the alerts listed above.</dd>
+        <dt>scripting</dt><dd>Attaches to Claude tabs that were already open when the extension was installed or updated.</dd>
+      </dl>
+      <p class="help">Nothing leaves your browser: no analytics, no remote code, no network requests. Conversation text is never read or stored. Only the limit notice’s reset time and the conversation’s URL path are kept, to schedule the resume.</p>
+    </section>
+
+    <section>
+      <h2>Recent activity</h2>
+      <p class="help">A short local log of state changes (no conversation content). Useful when reporting a problem.</p>
+      <pre id="log" class="log"></pre>
+      <button type="button" class="btn" id="clearLog">Clear log</button>
+    </section>
+  </div>
+
+  <script src="../shared/constants.js"></script>
+  <script src="../background/state-machine.js"></script>
+  <script src="../shared/storage.js"></script>
+  <script src="../shared/theme.js"></script>
+  <script src="options.js"></script>
+</body>
+</html>

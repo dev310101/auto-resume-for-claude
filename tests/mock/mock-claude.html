@@ -1,0 +1,169 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Mock Claude (test page)</title>
+<style>
+  :root { color-scheme: light dark; font: 15px/1.5 system-ui, sans-serif; }
+  body { margin: 0; display: grid; grid-template-columns: 1fr 280px; height: 100vh; }
+  #app { display: flex; flex-direction: column; min-width: 0; }
+  #thread { flex: 1; overflow-y: auto; padding: 20px 24px; }
+  #thread > div { margin: 0 0 14px; max-width: 70ch; }
+  [data-testid="user-message"] { background: rgba(120,120,160,.18); padding: 8px 12px; border-radius: 10px; width: fit-content; }
+  .font-claude-response { padding: 2px 0; }
+  .dock { padding: 10px 24px 18px; }
+  #banner-slot [role=status] { display: flex; gap: 12px; align-items: center; padding: 10px 14px; border: 1px solid #c9a24b; background: rgba(240,180,60,.16); border-radius: 10px; margin-bottom: 10px; max-width: 70ch; }
+  #banner-slot a { margin-left: auto; }
+  .composer-box { display: flex; gap: 10px; align-items: flex-end; border: 1px solid #8884; border-radius: 14px; padding: 10px 12px; max-width: 70ch; }
+  #composer { flex: 1; min-height: 24px; max-height: 160px; overflow: auto; outline: none; }
+  #composer:empty::before { content: attr(data-placeholder); opacity: .5; }
+  button { font: inherit; }
+  #panel { border-left: 1px solid #8884; padding: 14px; overflow: auto; font-size: 13px; }
+  #panel button { display: block; width: 100%; margin: 0 0 8px; padding: 6px 8px; text-align: left; }
+  #panel label { display: block; margin: 6px 0; }
+  #panel h2 { font-size: 13px; margin: 14px 0 6px; }
+  #log { font: 12px/1.4 monospace; white-space: pre-wrap; opacity: .8; }
+</style>
+</head>
+<body>
+<div id="app">
+  <div id="thread">
+    <div data-testid="user-message">Write the full migration guide for our billing service.</div>
+    <div class="font-claude-response standard-markdown" data-is-streaming="false">
+      <p>Here is part 1 of the migration guide: inventory the tables, freeze schema changes, and plan the cut-over window…</p>
+      <p>Heads up: Claude plans have usage limits. If you hit your session limit, it resets on a rolling schedule, for example it resets 3pm if you started at 10am. Until then you can wait or upgrade.</p>
+    </div>
+    <div class="font-claude-response standard-markdown">
+      <p>The banner text looks like this:</p>
+      <pre><code>You've hit your session limit · resets 3:45pm</code></pre>
+    </div>
+  </div>
+  <div class="dock">
+    <div id="banner-slot"></div>
+    <div class="composer-box">
+      <div id="composer" class="ProseMirror" contenteditable="true" role="textbox" aria-label="Write your prompt to Claude" data-placeholder="Reply to Claude…"></div>
+      <button id="send" aria-label="Send message" disabled>Send</button>
+    </div>
+  </div>
+</div>
+
+<aside id="panel" data-mock-panel>
+  <strong>Mock Claude controls</strong>
+  <h2>Show a limit notice</h2>
+  <button id="b-8s">resets in 8 seconds</button>
+  <button id="b-20s">resets in 20 seconds</button>
+  <button id="b-3pm">resets 3:45pm</button>
+  <button id="b-none">no reset time shown</button>
+  <button id="b-clear">Clear limit</button>
+  <h2>Behaviour</h2>
+  <label><input type="checkbox" id="o-inline"> render notice inside the thread</label>
+  <label><input type="checkbox" id="o-noresp"> Claude never responds</label>
+  <label>Next replies hit the limit again (comma list, e.g. <code>in 8 seconds</code>)<input id="o-next" style="width:100%"></label>
+  <button id="b-nav">Navigate to another conversation</button>
+  <h2>Sent messages</h2>
+  <div id="log">(none)</div>
+</aside>
+
+<script>
+(function () {
+  const $ = (id) => document.getElementById(id);
+  const thread = $('thread'), composer = $('composer'), sendBtn = $('send'), slot = $('banner-slot');
+  const mock = window.__mock = { limit: null, sent: [], nextLimits: [], noResponse: false, inline: false, generating: false };
+
+  function refresh() {
+    sendBtn.disabled = !!mock.limit || !composer.textContent.trim();
+    $('log').textContent = mock.sent.length ? mock.sent.map((s, i) => (i + 1) + '. ' + s).join('\n') : '(none)';
+  }
+  const STORE = 'mockLimit';
+  let clearTimer = null;
+  function showLimit(resetText, opts) {
+    opts = opts || {};
+    mock.limit = resetText || '';
+    clearBanner();
+    const text = "You've hit your session limit" + (resetText ? ' · resets ' + resetText : '. ');
+    const html = '<span>' + text + '</span> <a href="#">Upgrade</a>';
+    if (mock.inline) {
+      const d = document.createElement('div');
+      d.className = 'font-claude-response';
+      d.id = 'inline-banner';
+      d.innerHTML = '<div role="status">' + html + '</div>';
+      thread.appendChild(d);
+    } else {
+      slot.innerHTML = '<div role="status">' + html + '</div>';
+    }
+    // Like the real site, the limit lifts by itself: ~2 s before the stated "in N seconds" (so a send right at the
+    // reset time works). noAutoClear keeps it blocked until clearLimit() is called.
+    const m = /in (\d+) seconds?/.exec(resetText || '');
+    let expiry = null;
+    if (opts.expiry !== undefined) expiry = opts.expiry;
+    else if (!opts.noAutoClear && m) expiry = Date.now() + Math.max(0, +m[1] - 2) * 1000;
+    sessionStorage.setItem(STORE, JSON.stringify({ text: resetText, expiry }));
+    clearTimeout(clearTimer);
+    if (expiry) clearTimer = setTimeout(clearLimit, Math.max(0, expiry - Date.now()));
+    refresh();
+  }
+  function clearBanner() {
+    slot.innerHTML = '';
+    const ib = $('inline-banner'); if (ib) ib.remove();
+  }
+  function clearLimit() { clearTimeout(clearTimer); mock.limit = null; clearBanner(); sessionStorage.removeItem(STORE); refresh(); }
+  function addMessage(cls, text, attrs) {
+    const d = document.createElement('div');
+    d.className = cls;
+    if (attrs) Object.entries(attrs).forEach(([k, v]) => d.setAttribute(k, v));
+    d.textContent = text;
+    thread.appendChild(d);
+    thread.scrollTop = thread.scrollHeight;
+    return d;
+  }
+  function stream() {
+    if (mock.noResponse) return;
+    mock.generating = true;
+    const stop = document.createElement('button');
+    stop.id = 'stop'; stop.setAttribute('aria-label', 'Stop response'); stop.textContent = 'Stop';
+    document.querySelector('.composer-box').appendChild(stop);
+    const reply = addMessage('font-claude-response standard-markdown', 'Continuing', { 'data-is-streaming': 'true' });
+    let n = 0;
+    const iv = setInterval(() => {
+      n++; reply.textContent += ' …';
+      const hitAgain = mock.nextLimits.length && n === 2;
+      if (hitAgain || n >= 6) {
+        clearInterval(iv); stop.remove(); mock.generating = false; reply.setAttribute('data-is-streaming', 'false');
+        if (hitAgain) showLimit(mock.nextLimits.shift());
+      }
+    }, 500);
+  }
+  function send() {
+    if (mock.limit !== null) return;
+    const text = composer.textContent.trim();
+    if (!text) return;
+    mock.sent.push(text);
+    addMessage('', text, { 'data-testid': 'user-message' });
+    composer.textContent = '';
+    refresh();
+    stream();
+  }
+  composer.addEventListener('input', refresh);
+  composer.addEventListener('keydown', (e) => { if (e.key === 'Enter' && !e.shiftKey) { e.preventDefault(); send(); } });
+  sendBtn.addEventListener('click', send);
+
+  $('b-8s').onclick = () => showLimit('in 8 seconds');
+  $('b-20s').onclick = () => showLimit('in 20 seconds');
+  $('b-3pm').onclick = () => showLimit('3:45pm');
+  $('b-none').onclick = () => showLimit('');
+  $('b-clear').onclick = clearLimit;
+  $('o-inline').onchange = (e) => (mock.inline = e.target.checked);
+  $('o-noresp').onchange = (e) => (mock.noResponse = e.target.checked);
+  $('o-next').onchange = (e) => (mock.nextLimits = e.target.value.split(',').map((s) => s.trim()).filter(Boolean));
+  $('b-nav').onclick = () => { history.pushState({}, '', '/chat/other-conversation'); thread.innerHTML = '<div data-testid="user-message">A different conversation</div>'; };
+
+  Object.assign(mock, { showLimit, clearLimit, refresh });
+  try {
+    const saved = JSON.parse(sessionStorage.getItem(STORE) || 'null');
+    if (saved && (!saved.expiry || saved.expiry > Date.now())) showLimit(saved.text, { expiry: saved.expiry });
+  } catch (_) {}
+  refresh();
+})();
+</script>
+</body>
+</html>

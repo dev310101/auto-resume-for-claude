@@ -1,0 +1,20 @@
+{
+  "name": "claude-auto-resume",
+  "version": "1.0.4",
+  "private": true,
+  "description": "Chrome MV3 extension that resumes Claude.ai conversations after a usage limit resets. Dev tooling only; the extension itself has no dependencies.",
+  "scripts": {
+    "pretest": "node scripts/ensure-deps.js",
+    "test": "node --test tests/unit/*.test.js",
+    "pretest:tz": "node scripts/ensure-deps.js",
+    "test:tz": "TZ=America/New_York node --test tests/unit/*.test.js && TZ=Asia/Kolkata node --test tests/unit/*.test.js && TZ=Pacific/Auckland node --test tests/unit/*.test.js",
+    "check": "node scripts/check-syntax.js && node scripts/validate-manifest.js",
+    "icons": "python3 scripts/build-icons.py",
+    "dev-build": "node scripts/make-dev-build.js",
+    "mock": "node tests/mock/server.js",
+    "e2e": "python3 tests/e2e/run_e2e.py"
+  },
+  "devDependencies": {
+    "jsdom": "^25.0.1"
+  }
+}
