@@ -192,3 +192,11 @@ assets/icons/ tests/unit  tests/e2e  tests/mock    scripts/ (icons, checks, dev 
 * Edit the detector phrases from the Settings page instead of the source.
 * Optional "confirm before sending" mode with a notification button.
 * Firefox build (MV3 service worker differences are small).
+
+<img width="440" height="750" alt="2026-12-05 18 36 39" src="https://github.com/user-attachments/assets/0df40fee-8057-417d-a630-d06426686dcc" />
+<img width="813" height="1494" alt="2026-12-05 18 38 55" src="https://github.com/user-attachments/assets/ef694e02-ce66-4fe7-90a2-ab34d77c6d35" />
+<img width="451" height="641" alt="2026-12-05 18 35 41" src="https://github.com/user-attachments/assets/c97eabb7-5bda-4635-b277-99728257b23c" />
+
+## Chrome Extensions URL: https://chromewebstore.google.com/detail/nalfldhagemliegeldagklhjmejgbhkl?utm_source=item-share-cb
+
+## Unofficial, not affiliated with Anthropic
