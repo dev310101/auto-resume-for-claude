@@ -197,6 +197,6 @@ assets/icons/ tests/unit  tests/e2e  tests/mock    scripts/ (icons, checks, dev 
 <img width="813" height="1494" alt="2026-12-05 18 38 55" src="https://github.com/user-attachments/assets/ef694e02-ce66-4fe7-90a2-ab34d77c6d35" />
 <img width="451" height="641" alt="2026-12-05 18 35 41" src="https://github.com/user-attachments/assets/c97eabb7-5bda-4635-b277-99728257b23c" />
 
-## Chrome Extensions URL: https://chromewebstore.google.com/detail/nalfldhagemliegeldagklhjmejgbhkl?utm_source=item-share-cb
+* Chrome Extensions URL: https://chromewebstore.google.com/detail/nalfldhagemliegeldagklhjmejgbhkl?utm_source=item-share-cb
 
-## Unofficial, not affiliated with Anthropic
+* Unofficial, not affiliated with Anthropic
