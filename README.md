@@ -158,8 +158,7 @@ No analytics, no network requests, no remote code, no `eval` (checked by `npm ru
 
 ## Known limitations
 
-1. **Not verified on the live site** (see top, and run the 5-minute check above). Selectors and phrases are best effort; the detector fails safe (does nothing) rather than guessing.
-2. **A new limit with exactly the same reset text** as the one just resumed from, in the same conversation, is treated as the old notice still on screen and ignored (it fails safe; use **Resume now** or **Schedule manually**).
+1. **A new limit with exactly the same reset text** as the one just resumed from, in the same conversation, is treated as the old notice still on screen and ignored (it fails safe; use **Resume now** or **Schedule manually**).
 3. **A stale limit notice kept in the page** (if Claude leaves it in the conversation) could be re-detected after a refresh. Clock-only times more than 6 hours away are rejected, and you can turn off "Also schedule when a limit notice is already on screen as the page loads".
 4. **One schedule at a time.** A limit seen in another conversation or tab while one is waiting is ignored.
 5. **Chrome must be running** at reset time. If the tab was closed, you are asked to reopen it. A tab Chrome discarded to save memory is reloaded automatically before sending.
